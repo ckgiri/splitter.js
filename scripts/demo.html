@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>splitter.js demo</title>
+    <meta
+      name="description"
+      content="Resizable split panels for any website, with mouse, touch and keyboard. Try it here."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 3h4v10H2zM10 3h4v10h-4z' fill='%23647488'/%3E%3Cpath d='M8 1v14' stroke='%2365a30d' stroke-width='2'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --line: light-dark(#cbd5e1, #334155);
+        --soft: light-dark(#f1f5f9, #1e293b);
+        --main: light-dark(#3f6212, #bef264);
+        --splitter-size: 12px;
+        --splitter-color: var(--line);
+      }
+      body {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 40px 16px 64px;
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        background: light-dark(#fff, #0f172a);
+        color: light-dark(#0f172a, #e2e8f0);
+      }
+      h1 {
+        margin: 0;
+        font-size: 32px;
+        line-height: 1.2;
+      }
+      h2 {
+        margin: 40px 0 4px;
+        font-size: 20px;
+      }
+      p {
+        margin: 4px 0 12px;
+      }
+      a {
+        color: var(--main);
+      }
+      button {
+        min-height: 44px;
+        padding: 8px 14px;
+        font: inherit;
+        color: var(--main);
+        background: transparent;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      .splitter-bar:focus-visible {
+        outline: 3px solid #f59e0b;
+        outline-offset: -1px;
+      }
+      .splitter-bar:hover {
+        --splitter-color: light-dark(#84cc16, #65a30d);
+      }
+      pre {
+        padding: 12px 14px;
+        background: var(--soft);
+        border-radius: 6px;
+        overflow-x: auto;
+      }
+      .frame {
+        height: 300px;
+        border: 1px solid var(--line);
+      }
+      .panel {
+        padding: 12px;
+      }
+      .panel p {
+        margin: 0 0 8px;
+      }
+      iframe {
+        border: 0;
+      }
+      #sizes {
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>splitter.js</h1>
+    <p>Resizable split panels for any website, with mouse, touch and keyboard.</p>
+    <pre><code>npm install splitter.js</code></pre>
+    <p>
+      <a href="https://github.com/ckgiri/splitter.js">Code and guide on GitHub</a>, or
+      <a href="https://www.npmjs.com/package/splitter.js">the package on npm</a>
+    </p>
+
+    <h2>Two panels</h2>
+    <p>Drag the bar, or select it with Tab and use the arrow keys. A double click puts it back to the middle.</p>
+    <div class="frame" id="simple">
+      <div class="panel" id="left">
+        <p>First panel</p>
+        <p>The text wraps when the panel gets smaller.</p>
+      </div>
+      <div class="panel">
+        <p>Second panel</p>
+        <p>Neither panel gets smaller than 80 pixels.</p>
+      </div>
+    </div>
+    <p id="sizes">50% and 50%</p>
+
+    <h2>Panels in panels</h2>
+    <p>
+      Drag the first bar to the left edge to close the notes. The page remembers these sizes for your next visit. The
+      last panel is another web page in a frame.
+    </p>
+    <div class="frame" id="outer">
+      <div class="panel" id="notes">
+        <p>Notes</p>
+        <p>This panel can close.</p>
+      </div>
+      <div id="inner">
+        <div class="panel"><p>Upper panel</p></div>
+        <iframe
+          title="Example of a page in a frame"
+          srcdoc="<!doctype html><html lang='en'><style>:root{color-scheme:light dark}body{margin:12px;font:16px/1.55 system-ui,sans-serif}</style><p>A page in a frame</p></html>"
+        ></iframe>
+      </div>
+    </div>
+    <p></p>
+    <button id="toggle">Close the notes</button>
+
+    <h2>The code</h2>
+    <pre><code>import { splitter } from 'splitter.js';
+
+splitter(document.querySelector('#panels'), {
+  sizes: [30, 70],
+  min: 80,
+  collapsible: [true, false],
+  save: 'my-panels',
+});</code></pre>
+
+    <script type="module">
+      import { splitter } from './index.js';
+
+      const get = (id) => document.getElementById(id);
+      splitter(get('simple'), {
+        min: 80,
+        label: 'Resize the first panel',
+        onResize: (sizes) => (get('sizes').textContent = sizes.map((size) => `${Math.round(size)}%`).join(' and ')),
+      });
+
+      const showState = () => (get('toggle').textContent = outer.sizes[0] === 0 ? 'Open the notes' : 'Close the notes');
+      const outer = splitter(get('outer'), {
+        sizes: [35, 65],
+        min: 100,
+        collapsible: [true, false],
+        save: 'splitter-demo-outer',
+        label: 'Resize the notes',
+        onResize: showState,
+      });
+      splitter(get('inner'), { direction: 'vertical', save: 'splitter-demo-inner', label: 'Resize the upper panel' });
+      get('toggle').onclick = () => {
+        if (outer.sizes[0] === 0) outer.expand(0);
+        else outer.collapse(0);
+        showState();
+      };
+      showState();
+    </script>
+  </body>
+</html>
